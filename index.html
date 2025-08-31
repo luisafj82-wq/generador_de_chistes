@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Generador de Chistes Buenos y Crueles</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+body {
+
+font-family: 'Poppins', sans-serif;
+
+}
+
+.joke-card {
+
+animation: fadeInUp 0.6s ease-out;
+
+}
+
+@keyframes fadeInUp {
+
+from {
+
+opacity: 0;
+
+transform: translateY(30px);
+
+}
+
+to {
+
+opacity: 1;
+
+transform: translateY(0);
+
+}
+
+}
+
+.button-bounce:active {
+
+transform: scale(0.95);
+
+}
+
+.gradient-bg {
+
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+}
+
+</style>
+
+</head>
+
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+<div class="max-w-2xl w-full">
+
+<!-- Header -->
+
+<div class="text-center mb-8">
+
+<h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+
+🎭 Generador de Chistes
+
+</h1>
+
+<p class="text-xl text-purple-100">
+
+Buenos, blancos y deliciosamente crueles
+
+</p>
+
+</div>
+
+
+<!-- Joke Display Card -->
+
+<div id="jokeCard" class="joke-card bg-white rounded-2xl shadow-2xl p-8 mb-8 min-h-[200px] flex items-center justify-center">
+
+<div class="text-center">
+
+<div class="text-6xl mb-4">😄</div>
+
+<p class="text-gray-600 text-lg">
+
+¡Haz clic en el botón para generar tu primer chiste!
+
+</p>
+
+</div>
+
+</div>
+
+
+<!-- Generate Button -->
+
+<div class="text-center mb-6">
+
+<button
+
+id="generateBtn"
+
+class="button-bounce bg-yellow-400 hover:bg-yellow-500 text-gray-800 font-bold py-4 px-8 rounded-full text-xl shadow-lg transform transition-all duration-200 hover:scale-105"
+
+onclick="generateJoke()"
+
+>
+
+🎲 Generar Chiste
+
+</button>
+
+</div>
+
+
+<!-- Category Selector -->
+
+<div class="bg-white/20 backdrop-blur-sm rounded-xl p-6">
+
+<h3 class="text-white font-semibold mb-4 text-center">Tipo de Humor:</h3>
+
+<div class="flex flex-wrap justify-center gap-3">
+
+<button onclick="setCategory('blanco')" class="category-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-sm transition-colors">
+
+😇 Blanco
+
+</button>
+
+<button onclick="setCategory('cruel')" class="category-btn bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-full text-sm transition-colors">
+
+😈 Cruel
+
+</button>
+
+<button onclick="setCategory('mixto')" class="category-btn bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-full text-sm transition-colors">
+
+🎭 Mixto
+
+</button>
+
+</div>
+
+</div>
+
+
+<!-- Stats -->
+
+<div class="text-center mt-6">
+
+<p class="text-purple-100">
+
+Chistes generados: <span id="jokeCount" class="font-bold text-yellow-300">0</span>
+
+</p>
+
+</div>
+
+</div>
+
+
+<script>
+
+let currentCategory = 'mixto';
+
+let jokeCount = 0;
+
+
+const jokes = {
+
+blanco: [
+
+"¿Por qué los pájaros vuelan hacia el sur en invierno? Porque es muy lejos para caminar. 🐦",
+
+"¿Qué le dice un taco a otro taco? ¿Qué tal, hermano? 🌮",
+
+"¿Por qué no se puede confiar en las escaleras? Porque siempre están tramando algo. 🪜",
+
+"¿Cómo se llama el campeón de buceo japonés? Tokofondo. 🏊‍♂️",
+
+"¿Qué hace una abeja en el gimnasio? ¡Zum-ba! 🐝",
+
+"¿Por qué los peces no pagan impuestos? Porque viven en escuelas. 🐠",
+
+"¿Cómo se despiden los químicos? Ácido un placer. ⚗️",
+
+"¿Qué le dice un jardinero a otro? Nos vemos en el jardín. 🌱"
+
+],
+
+cruel: [
+
+"Mi ex me dijo que nunca encontraría a alguien como ella. Tenía razón... encontré a alguien mejor. 💔",
+
+"¿Cuál es la diferencia entre tu trabajo y tu ex? Tu trabajo todavía te paga. 💸",
+
+"Mi autoestima es como mi batería del teléfono: siempre en rojo y muriendo lentamente. 🔋",
+
+"¿Por qué los divorcios son tan caros? Porque valen la pena. 💍",
+
+"Mi vida amorosa es como mi conexión a internet: intermitente y decepcionante. 📶",
+
+"¿Cuál es la diferencia entre la pizza y tu opinión? Que la pizza la pedí. 🍕",
+
+"Mi cuenta bancaria y mi paciencia tienen algo en común: ambas están en números rojos. 🏦",
+
+"¿Por qué no creo en el amor a primera vista? Porque ya vi mi reflejo en el espejo. 🪞"
+
+]
+
+};
+
+
+function setCategory(category) {
+
+currentCategory = category;
+
+// Update button styles
+
+document.querySelectorAll('.category-btn').forEach(btn => {
+
+btn.classList.remove('ring-2', 'ring-white');
+
+});
+
+event.target.classList.add('ring-2', 'ring-white');
+
+}
+
+
+function generateJoke() {
+
+const jokeCard = document.getElementById('jokeCard');
+
+const generateBtn = document.getElementById('generateBtn');
+
+// Button animation
+
+generateBtn.textContent = '🎲 Generando...';
+
+generateBtn.disabled = true;
+
+// Card animation
+
+jokeCard.style.opacity = '0.5';
+
+jokeCard.style.transform = 'scale(0.95)';
+
+setTimeout(() => {
+
+let selectedJokes = [];
+
+if (currentCategory === 'mixto') {
+
+selectedJokes = [...jokes.blanco, ...jokes.cruel];
+
+} else {
+
+selectedJokes = jokes[currentCategory];
+
+}
+
+const randomJoke = selectedJokes[Math.floor(Math.random() * selectedJokes.length)];
+
+// Determine emoji based on joke type
+
+let emoji = '😄';
+
+if (jokes.cruel.includes(randomJoke)) {
+
+emoji = '😈';
+
+} else {
+
+emoji = '😇';
+
+}
+
+jokeCard.innerHTML = `
+
+<div class="text-center">
+
+<div class="text-6xl mb-6">${emoji}</div>
+
+<p class="text-gray-900 text-xl md:text-2xl leading-relaxed font-bold">
+
+${randomJoke}
+
+</p>
+
+</div>
+
+`;
+
+// Update counter
+
+jokeCount++;
+
+document.getElementById('jokeCount').textContent = jokeCount;
+
+// Reset animations
+
+jokeCard.style.opacity = '1';
+
+jokeCard.style.transform = 'scale(1)';
+
+generateBtn.textContent = '🎲 Generar Chiste';
+
+generateBtn.disabled = false;
+
+// Add bounce effect
+
+jokeCard.classList.remove('joke-card');
+
+setTimeout(() => jokeCard.classList.add('joke-card'), 10);
+
+}, 800);
+
+}
+
+
+// Initialize with mixto category selected
+
+document.addEventListener('DOMContentLoaded', function() {
+
+document.querySelector('[onclick="setCategory(\'mixto\')"]').classList.add('ring-2', 'ring-white');
+
+});
+
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'977aaa75f2f1e7a3',t:'MTc1NjYyMzc4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+</html> 
